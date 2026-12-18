@@ -40,12 +40,6 @@ export function LoanModuleView({ direction, title, subtitle }) {
   const [repayNotes, setRepayNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    const today = new Date().toISOString().slice(0, 10);
-    setLoanDate(today);
-    setRepayDate(today);
-  }, []);
-
   const loadData = useCallback(async () => {
     if (!activeWorkspaceId) return;
     setLoading(true);
@@ -70,8 +64,13 @@ export function LoanModuleView({ direction, title, subtitle }) {
   }, [activeWorkspaceId, direction, dispatch]);
 
   useEffect(() => {
-    loadData();
+    Promise.resolve().then(() => loadData());
   }, [loadData]);
+
+  function openCreateLoanModal() {
+    setLoanDate(new Date().toISOString().slice(0, 10));
+    setCreateOpen(true);
+  }
 
   async function handleCreateLoan(e) {
     e.preventDefault();
@@ -153,7 +152,7 @@ export function LoanModuleView({ direction, title, subtitle }) {
         </div>
         {canEdit && (
           <button
-            onClick={() => setCreateOpen(true)}
+            onClick={openCreateLoanModal}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#0755E9] px-4 py-2.5 min-h-[44px] text-sm font-semibold text-white hover:bg-[#082B70] shrink-0"
           >
             <Plus className="h-4 w-4" />
@@ -170,7 +169,7 @@ export function LoanModuleView({ direction, title, subtitle }) {
           title={`No ${direction === 'given' ? 'receivables' : 'payables'} yet`}
           description="Track amounts, due dates, partial repayments, and status automatically."
           actionLabel={canEdit ? 'Add Record' : undefined}
-          onAction={canEdit ? () => setCreateOpen(true) : undefined}
+          onAction={canEdit ? openCreateLoanModal : undefined}
         />
       ) : (
         <>
@@ -232,6 +231,7 @@ export function LoanModuleView({ direction, title, subtitle }) {
                       onClick={() => {
                         setRepayLoan(l);
                         setRepayAmount(String(l.remaining));
+                        setRepayDate(new Date().toISOString().slice(0, 10));
                       }}
                       className="flex-1 min-h-[40px] rounded-xl bg-[#0755E9] px-3 py-2 text-xs font-semibold text-white hover:bg-[#082B70]"
                     >
@@ -304,6 +304,7 @@ export function LoanModuleView({ direction, title, subtitle }) {
                               onClick={() => {
                                 setRepayLoan(l);
                                 setRepayAmount(String(l.remaining));
+                                setRepayDate(new Date().toISOString().slice(0, 10));
                               }}
                               className="rounded-lg bg-[#0755E9] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#082B70]"
                             >

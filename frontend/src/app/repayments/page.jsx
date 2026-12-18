@@ -31,7 +31,7 @@ export default function RepaymentsPage() {
   }, [activeWorkspaceId, dispatch]);
 
   useEffect(() => {
-    loadRepayments();
+    Promise.resolve().then(() => loadRepayments());
   }, [loadRepayments]);
 
   const visible = repayments.filter((r) =>

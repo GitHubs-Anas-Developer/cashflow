@@ -1,6 +1,6 @@
 'use client';
 
-import { FileSpreadsheet, FileText } from 'lucide-react';
+import { FileSpreadsheet, FileText, Globe } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Bar,
@@ -14,7 +14,7 @@ import {
 import { AppShell } from '@/components/AppShell';
 import { TableSkeleton } from '@/components/Skeleton';
 import { api } from '@/lib/api';
-import { formatCurrency, getFlagEmoji } from '@/lib/currencies';
+import { formatCurrency } from '@/lib/currencies';
 import { useAppDispatch, useAppSelector } from '@/store';
 import { addToast } from '@/store/uiSlice';
 
@@ -48,7 +48,7 @@ export default function ReportsPage() {
   }, [activeWorkspaceId, startDate, endDate, dispatch]);
 
   useEffect(() => {
-    loadReport();
+    Promise.resolve().then(() => loadReport());
   }, [loadReport]);
 
   async function handleExport(format) {
@@ -208,8 +208,9 @@ export default function ReportsPage() {
                   ) : (
                     report.byCountry.map((c, idx) => (
                       <div key={idx} className="flex items-center justify-between gap-2 text-sm">
-                        <span className="capitalize truncate">
-                          {getFlagEmoji(c.country)} {c.country} ({c.type})
+                        <span className="inline-flex items-center gap-1.5 capitalize truncate">
+                          <Globe className="h-3.5 w-3.5 shrink-0 text-[#0755E9]" />
+                          {c.country} ({c.type})
                         </span>
                         <span className="font-semibold shrink-0">{formatCurrency(c.amount, base)}</span>
                       </div>

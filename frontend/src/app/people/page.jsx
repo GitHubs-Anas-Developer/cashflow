@@ -1,13 +1,13 @@
 'use client';
 
-import { BookOpen, Plus, UserCheck, X } from 'lucide-react';
+import { BookOpen, Globe, Mail, Phone, Plus, UserCheck, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { CountrySelect } from '@/components/CountrySelect';
 import { EmptyState } from '@/components/EmptyState';
 import { TableSkeleton } from '@/components/Skeleton';
 import { api } from '@/lib/api';
-import { formatCurrency, getFlagEmoji } from '@/lib/currencies';
+import { formatCurrency } from '@/lib/currencies';
 import { useAppDispatch, useAppSelector } from '@/store';
 import { addToast } from '@/store/uiSlice';
 
@@ -42,7 +42,7 @@ export default function PeoplePage() {
   }, [activeWorkspaceId, dispatch]);
 
   useEffect(() => {
-    loadPeople();
+    Promise.resolve().then(() => loadPeople());
   }, [loadPeople]);
 
   async function handleCreate(e) {
@@ -109,13 +109,25 @@ export default function PeoplePage() {
               >
                 <div className="min-w-0">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-bold text-slate-900 dark:text-white truncate">
-                      {p.country ? `${getFlagEmoji(p.country)} ` : ''}
-                      {p.name}
+                    <h3 className="inline-flex items-center gap-1.5 font-bold text-slate-900 dark:text-white truncate">
+                      {p.country && <Globe className="h-3.5 w-3.5 shrink-0 text-[#0755E9]" />}
+                      <span className="truncate">{p.name}</span>
                     </h3>
                     <span className="text-xs text-slate-500 shrink-0">{p.loansCount} loans</span>
                   </div>
-                  <p className="mt-1 text-xs text-slate-500 truncate">{p.phone || p.email || 'No contact info'}</p>
+                  <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-slate-500 truncate">
+                    {p.phone ? (
+                      <>
+                        <Phone className="h-3 w-3 shrink-0" /> {p.phone}
+                      </>
+                    ) : p.email ? (
+                      <>
+                        <Mail className="h-3 w-3 shrink-0" /> {p.email}
+                      </>
+                    ) : (
+                      'No contact info'
+                    )}
+                  </p>
                 </div>
                 <button
                   onClick={() => openLedger(p._id)}

@@ -9,11 +9,13 @@ import {
   ArrowUpRight,
   BarChart3,
   Bell,
+  Building2,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Gem,
+  Globe,
   HandCoins,
   Home,
   Landmark,
@@ -34,7 +36,6 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '@/lib/api';
-import { getFlagEmoji } from '@/lib/currencies';
 import { useAppDispatch, useAppSelector } from '@/store';
 import { clearSession, setActiveWorkspace } from '@/store/authSlice';
 import { setDarkMode, toggleSidebar } from '@/store/uiSlice';
@@ -328,24 +329,27 @@ export function AppShell({ children }) {
               <div className="flex items-center gap-2 min-w-0">
                 <span className="hidden lg:inline-flex items-center gap-1.5 text-xs text-[#667085] dark:text-slate-400 shrink-0">
                   <span>CashFlow</span>
-                  <span>/</span>
+                  <ChevronRight className="h-3.5 w-3.5" />
                   <span className="font-semibold text-[#101828] dark:text-white">
                     {currentNav?.label || 'Overview'}
                   </span>
                   <span className="mx-1 text-[#E8EDF5] dark:text-slate-700">|</span>
                 </span>
-                <select
-                  value={activeWorkspace?.id || ''}
-                  onChange={(e) => handleWorkspaceSwitch(e.target.value)}
-                  className="min-w-0 max-w-[140px] sm:max-w-[240px] truncate rounded-xl border border-[#E8EDF5] dark:border-[#1E2B45] bg-[#F7F9FC] dark:bg-slate-800/80 px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-[#101828] dark:text-slate-100 focus:border-[#0755E9] focus:outline-none"
-                  aria-label="Select workspace"
-                >
-                  {workspaces.map((ws) => (
-                    <option key={ws.id} value={ws.id}>
-                      {getFlagEmoji(ws.country)} {ws.name} ({ws.baseCurrency})
-                    </option>
-                  ))}
-                </select>
+                <div className="relative min-w-0">
+                  <Building2 className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#0755E9]" />
+                  <select
+                    value={activeWorkspace?.id || ''}
+                    onChange={(e) => handleWorkspaceSwitch(e.target.value)}
+                    className="min-w-0 max-w-[145px] sm:max-w-[240px] truncate rounded-xl border border-[#E8EDF5] dark:border-[#1E2B45] bg-[#F7F9FC] dark:bg-slate-800/80 pl-8 pr-2.5 py-1.5 text-xs sm:text-sm font-semibold text-[#101828] dark:text-slate-100 focus:border-[#0755E9] focus:outline-none"
+                    aria-label="Select workspace"
+                  >
+                    {workspaces.map((ws) => (
+                      <option key={ws.id} value={ws.id}>
+                        {ws.name} ({ws.baseCurrency})
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             )}
           </div>
@@ -357,8 +361,8 @@ export function AppShell({ children }) {
                 className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-[#E8EDF5] dark:border-[#1E2B45] bg-[#F7F9FC] dark:bg-slate-800/80 px-3 py-1 text-xs font-semibold text-[#082B70] dark:text-blue-300 hover:border-[#0755E9]/40 transition-colors"
                 title="Change country or base currency"
               >
-                <span>{getFlagEmoji(activeWorkspace.country)}</span>
-                <span>{activeWorkspace.baseCurrency}</span>
+                <Globe className="h-3.5 w-3.5 text-[#0755E9]" />
+                <span>{activeWorkspace.country} · {activeWorkspace.baseCurrency}</span>
               </Link>
             )}
 

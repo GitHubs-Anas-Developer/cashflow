@@ -26,12 +26,6 @@ export default function BudgetsPage() {
   const [period, setPeriod] = useState('monthly');
   const [startDate, setStartDate] = useState('');
 
-  useEffect(() => {
-    setStartDate(
-      new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10)
-    );
-  }, []);
-
   const loadBudgets = useCallback(async () => {
     if (!activeWorkspaceId) return;
     setLoading(true);
@@ -46,7 +40,7 @@ export default function BudgetsPage() {
   }, [activeWorkspaceId, dispatch]);
 
   useEffect(() => {
-    loadBudgets();
+    Promise.resolve().then(() => loadBudgets());
   }, [loadBudgets]);
 
   async function handleCreate(e) {
@@ -79,6 +73,13 @@ export default function BudgetsPage() {
     }
   }
 
+  function openCreateModal() {
+    setStartDate(
+      new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10)
+    );
+    setModalOpen(true);
+  }
+
   return (
     <AppShell>
       <div className="space-y-4 sm:space-y-6 min-w-0">
@@ -91,7 +92,7 @@ export default function BudgetsPage() {
           </div>
           {canEdit && (
             <button
-              onClick={() => setModalOpen(true)}
+              onClick={openCreateModal}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#0755E9] px-4 py-2.5 min-h-[44px] text-sm font-semibold text-white hover:bg-[#082B70] shrink-0"
             >
               <Plus className="h-4 w-4" /> Create Budget
@@ -110,7 +111,7 @@ export default function BudgetsPage() {
             title="No budgets set"
             description="Create a monthly, yearly, or one-time budget (such as a Marriage Budget) with automatic threshold alerts."
             actionLabel={canEdit ? 'Create Budget' : undefined}
-            onAction={canEdit ? () => setModalOpen(true) : undefined}
+            onAction={canEdit ? openCreateModal : undefined}
           />
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

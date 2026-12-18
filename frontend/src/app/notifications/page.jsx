@@ -29,7 +29,7 @@ export default function NotificationsPage() {
   }, [activeWorkspaceId, dispatch]);
 
   useEffect(() => {
-    loadNotifications();
+    Promise.resolve().then(() => loadNotifications());
   }, [loadNotifications]);
 
   async function markAllRead() {

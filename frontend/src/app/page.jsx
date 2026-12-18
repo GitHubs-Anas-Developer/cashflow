@@ -32,7 +32,7 @@ import {
 import { AppShell } from '@/components/AppShell';
 import { CardSkeleton } from '@/components/Skeleton';
 import { api } from '@/lib/api';
-import { formatCurrency, getFlagEmoji } from '@/lib/currencies';
+import { formatCurrency } from '@/lib/currencies';
 import { useAppSelector } from '@/store';
 
 const CHART_COLORS = ['#0755E9', '#12B76A', '#F79009', '#6366F1', '#0EA5E9', '#F04438'];
@@ -52,17 +52,19 @@ export default function DashboardPage() {
   const [todayLabel, setTodayLabel] = useState('');
 
   useEffect(() => {
-    const now = new Date();
-    const h = now.getHours();
-    setGreeting(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
-    setTodayLabel(
-      now.toLocaleDateString('en-US', {
-        weekday: 'long',
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      })
-    );
+    Promise.resolve().then(() => {
+      const now = new Date();
+      const h = now.getHours();
+      setGreeting(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
+      setTodayLabel(
+        now.toLocaleDateString('en-US', {
+          weekday: 'long',
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        })
+      );
+    });
   }, []);
 
   const loadDashboard = useCallback(async () => {
@@ -88,7 +90,7 @@ export default function DashboardPage() {
   }, [activeWorkspaceId, range, startDate, endDate]);
 
   useEffect(() => {
-    loadDashboard();
+    Promise.resolve().then(() => loadDashboard());
   }, [loadDashboard]);
 
   const base = data?.baseCurrency || activeWs?.baseCurrency || 'USD';
@@ -420,8 +422,9 @@ export default function DashboardPage() {
               <div className="space-y-2">
                 {data.countryAccounts.map((ca) => (
                   <div key={ca.country} className="flex items-center justify-between gap-2 text-sm tabular-nums">
-                    <span className="truncate">
-                      {getFlagEmoji(ca.country)} {ca.country} ({ca.count})
+                    <span className="inline-flex items-center gap-1.5 truncate">
+                      <Globe2 className="h-3.5 w-3.5 shrink-0 text-[#0755E9]" />
+                      <span>{ca.country} ({ca.count})</span>
                     </span>
                     <span className="font-semibold shrink-0">{displayMoney(ca.baseBalance)}</span>
                   </div>

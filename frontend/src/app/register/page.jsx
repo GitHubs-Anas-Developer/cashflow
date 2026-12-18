@@ -1,6 +1,6 @@
 'use client';
 
-import { HandCoins } from 'lucide-react';
+import { HandCoins, Lock, Mail, User, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -47,61 +47,70 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-[#F8FAFC] dark:bg-[#0B1120] p-4">
-      <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-xl">
+    <div className="flex min-h-dvh items-center justify-center bg-[#F7F9FC] dark:bg-[#080E1E] p-4">
+      <div className="w-full max-w-lg rounded-2xl border border-[#E8EDF5] dark:border-[#1E2B45] bg-white dark:bg-[#0F172A] p-6 sm:p-8 shadow-xl">
         <div className="flex items-center gap-3 mb-6">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0755E9] to-[#082B70] text-white">
             <HandCoins className="h-5 w-5" />
           </div>
           <div>
             <h1 className="text-xl font-bold text-[#082B70] dark:text-white">CashFlow</h1>
-            <p className="text-xs text-slate-500">Global Multi-Currency Cashbook</p>
+            <p className="text-xs text-[#667085]">Global Multi-Currency Cashbook</p>
           </div>
         </div>
 
-        <h2 className="text-lg font-bold text-slate-900 dark:text-white">Create your account</h2>
-        <p className="mt-1 text-sm text-slate-500">
+        <h2 className="text-lg font-bold text-[#101828] dark:text-white">Create your account</h2>
+        <p className="mt-1 text-sm text-[#667085]">
           Select your country and primary currency to get started
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label className="block text-xs font-semibold mb-1">Full Name</label>
-            <input
-              required
-              minLength={2}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Amina Al-Mansoor"
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-base sm:text-sm"
-            />
+            <label className="block text-xs font-semibold text-[#667085] mb-1">Full Name</label>
+            <div className="relative">
+              <User className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#667085]" />
+              <input
+                required
+                minLength={2}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Amina Al-Mansoor"
+                className="w-full min-h-[44px] rounded-xl border border-[#E8EDF5] dark:border-slate-700 pl-10 pr-3.5 py-2.5 text-base sm:text-sm"
+              />
+            </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1">Email Address</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="amina@example.com"
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-base sm:text-sm"
-            />
+            <label className="block text-xs font-semibold text-[#667085] mb-1">Email Address</label>
+            <div className="relative">
+              <Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#667085]" />
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="amina@example.com"
+                className="w-full min-h-[44px] rounded-xl border border-[#E8EDF5] dark:border-slate-700 pl-10 pr-3.5 py-2.5 text-base sm:text-sm"
+              />
+            </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1">Password (min 8 chars)</label>
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-base sm:text-sm"
-            />
+            <label className="block text-xs font-semibold text-[#667085] mb-1">Password (min 8 chars)</label>
+            <div className="relative">
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#667085]" />
+              <input
+                type="password"
+                required
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full min-h-[44px] rounded-xl border border-[#E8EDF5] dark:border-slate-700 pl-10 pr-3.5 py-2.5 text-base sm:text-sm"
+              />
+            </div>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold mb-1">Country</label>
+              <label className="block text-xs font-semibold text-[#667085] mb-1">Country</label>
               <CountrySelect
                 value={defaultCountry}
                 onChange={(code, cur, loc) => {
@@ -113,7 +122,7 @@ export default function RegisterPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Base Currency</label>
+              <label className="block text-xs font-semibold text-[#667085] mb-1">Base Currency</label>
               <CurrencySelect
                 value={defaultCurrency}
                 onChange={setDefaultCurrency}
@@ -125,13 +134,14 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full min-h-[44px] rounded-xl bg-[#0755E9] py-2.5 text-sm font-semibold text-white hover:bg-[#082B70] disabled:opacity-60 transition-colors"
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#0755E9] py-2.5 text-sm font-semibold text-white hover:bg-[#082B70] disabled:opacity-60 transition-colors"
           >
-            {loading ? 'Creating account...' : 'Create Account'}
+            <UserPlus className="h-4 w-4" />
+            <span>{loading ? 'Creating account...' : 'Create Account'}</span>
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-500">
+        <p className="mt-6 text-center text-sm text-[#667085]">
           Already have an account?{' '}
           <Link href="/login" className="font-semibold text-[#0755E9] hover:underline">
             Sign in

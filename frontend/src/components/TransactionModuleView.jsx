@@ -5,6 +5,7 @@ import {
   ArrowLeftRight,
   ArrowUpDown,
   Edit2,
+  Globe,
   Paperclip,
   Plus,
   Receipt,
@@ -20,7 +21,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { api } from '@/lib/api';
-import { formatCurrency, getAllCurrencies, getFlagEmoji } from '@/lib/currencies';
+import { formatCurrency, getAllCurrencies } from '@/lib/currencies';
 import { useAppDispatch, useAppSelector } from '@/store';
 import { addToast } from '@/store/uiSlice';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -576,7 +577,11 @@ export function TransactionModuleView({
                       {renderTypeIcon(tx.type)}
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 font-semibold text-sm text-[#101828] dark:text-slate-100">
-                          {tx.country && <span className="shrink-0">{getFlagEmoji(tx.country)}</span>}
+                          {tx.country && (
+                            <span className="inline-flex items-center gap-0.5 rounded bg-[#F7F9FC] dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-[#667085] shrink-0">
+                              <Globe className="h-2.5 w-2.5" /> {tx.country}
+                            </span>
+                          )}
                           <span className="truncate">{tx.description}</span>
                         </div>
                         <p className="mt-0.5 text-xs text-[#667085] truncate">
@@ -671,7 +676,11 @@ export function TransactionModuleView({
                             {renderTypeIcon(tx.type)}
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5 font-semibold text-[#101828] dark:text-slate-100">
-                                {tx.country && <span>{getFlagEmoji(tx.country)}</span>}
+                                {tx.country && (
+                                  <span className="inline-flex items-center gap-0.5 rounded bg-[#F7F9FC] dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-[#667085] shrink-0">
+                                    <Globe className="h-2.5 w-2.5" /> {tx.country}
+                                  </span>
+                                )}
                                 <span className="truncate max-w-[220px]">{tx.description}</span>
                               </div>
                               <p className="text-xs text-[#667085]">

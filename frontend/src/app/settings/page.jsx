@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, Lock, Plus } from 'lucide-react';
+import { Building2, Coins, Download, Lock, Plus, Save, User } from 'lucide-react';
 import { useState } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { CountrySelect } from '@/components/CountrySelect';
@@ -123,7 +123,9 @@ export default function SettingsPage() {
           onSubmit={saveProfile}
           className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 space-y-4"
         >
-          <h2 className="text-base font-bold">Profile & Localization</h2>
+          <h2 className="text-base font-bold flex items-center gap-2">
+            <User className="h-4 w-4 text-[#0755E9]" /> Profile & Localization
+          </h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-semibold mb-1">Full Name</label>
@@ -155,9 +157,9 @@ export default function SettingsPage() {
           </div>
           <button
             type="submit"
-            className="w-full sm:w-auto min-h-[44px] rounded-xl bg-[#0755E9] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#082B70]"
+            className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0755E9] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#082B70]"
           >
-            Save Profile
+            <Save className="h-4 w-4" /> Save Profile
           </button>
         </form>
 
@@ -166,8 +168,8 @@ export default function SettingsPage() {
             onSubmit={saveWorkspaceCurrency}
             className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 space-y-4"
           >
-            <h2 className="text-base font-bold">
-              Active Workspace Base Currency ({activeWs.name})
+            <h2 className="text-base font-bold flex items-center gap-2">
+              <Coins className="h-4 w-4 text-[#0755E9]" /> Active Workspace Base Currency ({activeWs.name})
             </h2>
             <CurrencySelect
               value={wsBaseCurrency}
@@ -187,7 +189,9 @@ export default function SettingsPage() {
           onSubmit={createWorkspace}
           className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 space-y-4"
         >
-          <h2 className="text-base font-bold">Create New Workspace (Family / Business)</h2>
+          <h2 className="text-base font-bold flex items-center gap-2">
+            <Building2 className="h-4 w-4 text-[#0755E9]" /> Create New Workspace (Family / Business)
+          </h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-semibold mb-1">Workspace Name</label>

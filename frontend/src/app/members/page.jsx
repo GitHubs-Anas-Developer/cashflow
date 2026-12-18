@@ -34,7 +34,7 @@ export default function MembersPage() {
   }, [activeWorkspaceId, dispatch]);
 
   useEffect(() => {
-    loadMembers();
+    Promise.resolve().then(() => loadMembers());
   }, [loadMembers]);
 
   async function handleInvite(e) {

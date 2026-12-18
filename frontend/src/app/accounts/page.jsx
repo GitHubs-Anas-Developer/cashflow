@@ -1,6 +1,6 @@
 'use client';
 
-import { Landmark, Plus, RefreshCw, Trash2, X } from 'lucide-react';
+import { Banknote, CreditCard, Globe, Landmark, Plus, RefreshCw, Smartphone, Trash2, Wallet, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -9,7 +9,7 @@ import { CurrencySelect } from '@/components/CurrencySelect';
 import { EmptyState } from '@/components/EmptyState';
 import { CardSkeleton } from '@/components/Skeleton';
 import { api } from '@/lib/api';
-import { formatCurrency, getFlagEmoji } from '@/lib/currencies';
+import { formatCurrency } from '@/lib/currencies';
 import { useAppDispatch, useAppSelector } from '@/store';
 import { addToast } from '@/store/uiSlice';
 
@@ -47,7 +47,7 @@ export default function AccountsPage() {
   }, [activeWorkspaceId, dispatch]);
 
   useEffect(() => {
-    loadAccounts();
+    Promise.resolve().then(() => loadAccounts());
   }, [loadAccounts]);
 
   async function handleCreate(e) {
@@ -146,8 +146,21 @@ export default function AccountsPage() {
                 <div className="min-w-0">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-[#0755E9]">
-                        {getFlagEmoji(acc.country)} {acc.type.replace('_', ' ')}
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] dark:bg-blue-950/60 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-[#0755E9]">
+                        {acc.type === 'cash' ? (
+                          <Banknote className="h-3.5 w-3.5" />
+                        ) : acc.type === 'credit_card' || acc.type === 'debit_card' ? (
+                          <CreditCard className="h-3.5 w-3.5" />
+                        ) : acc.type === 'digital_wallet' ? (
+                          <Wallet className="h-3.5 w-3.5" />
+                        ) : acc.type === 'upi' ? (
+                          <Smartphone className="h-3.5 w-3.5" />
+                        ) : acc.type === 'international' ? (
+                          <Globe className="h-3.5 w-3.5" />
+                        ) : (
+                          <Landmark className="h-3.5 w-3.5" />
+                        )}
+                        {acc.country} · {acc.type.replace('_', ' ')}
                       </span>
                       <h3 className="mt-2 text-base font-bold text-slate-900 dark:text-white truncate">
                         {acc.name}

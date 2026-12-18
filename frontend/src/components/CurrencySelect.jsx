@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, ChevronDown, Search } from 'lucide-react';
+import { Check, ChevronDown, Coins, Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getAllCurrencies } from '@/lib/currencies';
 
@@ -51,9 +51,12 @@ export function CurrencySelect({
         onClick={() => setOpen((o) => !o)}
         className={`flex w-full items-center justify-between gap-2 rounded-xl border border-[#E8EDF5] dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-left text-sm text-[#101828] dark:text-slate-100 transition-colors hover:border-[#0755E9]/50 focus:border-[#0755E9] focus:outline-none focus:ring-2 focus:ring-[#0755E9]/15 disabled:opacity-60 ${className}`}
       >
-        <span className="truncate font-medium">
-          <span className="font-semibold text-[#082B70] dark:text-blue-300">{selected.code}</span>
-          <span className="text-[#667085] dark:text-slate-400"> — {selected.name} ({selected.symbol})</span>
+        <span className="flex items-center gap-2 truncate font-medium">
+          <Coins className="h-4 w-4 shrink-0 text-[#0755E9]" />
+          <span className="truncate">
+            <span className="font-semibold text-[#082B70] dark:text-blue-300">{selected.code}</span>
+            <span className="text-[#667085] dark:text-slate-400"> — {selected.name} ({selected.symbol})</span>
+          </span>
         </span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-[#667085] transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
