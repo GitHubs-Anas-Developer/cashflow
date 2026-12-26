@@ -1,6 +1,6 @@
 'use client';
 
-import { HandCoins, Lock, LogIn, Mail } from 'lucide-react';
+import { Lock, LogIn, Mail } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -37,12 +37,14 @@ export default function LoginPage() {
     <div className="flex min-h-dvh items-center justify-center bg-[#F7F9FC] dark:bg-[#080E1E] p-4">
       <div className="w-full max-w-md rounded-2xl border border-[#E8EDF5] dark:border-[#1E2B45] bg-white dark:bg-[#0F172A] p-6 sm:p-8 shadow-xl">
         <div className="flex items-center gap-3 mb-6">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0755E9] to-[#082B70] text-white">
-            <HandCoins className="h-5 w-5" />
-          </div>
+          <img
+            src="/icons/cashflow-icon.svg"
+            alt="CASHFLOW"
+            className="h-11 w-11 shrink-0 rounded-xl shadow-sm"
+          />
           <div>
-            <h1 className="text-xl font-bold text-[#082B70] dark:text-white">CashFlow</h1>
-            <p className="text-xs text-[#667085]">Global Multi-Currency Cashbook</p>
+            <h1 className="text-xl font-bold tracking-tight text-[#082B70] dark:text-white">CASHFLOW</h1>
+            <p className="text-[11px] font-semibold tracking-wider text-[#667085]">PERSONAL FINANCE MANAGEMENT</p>
           </div>
         </div>
 

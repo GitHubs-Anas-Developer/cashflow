@@ -4,6 +4,8 @@ const { requireAuth } = require('../middleware/auth');
 const { requireWorkspace } = require('../middleware/workspace');
 const { Account } = require('../models/Account');
 const { Loan } = require('../models/Loan');
+const { RecurringTransaction } = require('../models/RecurringTransaction');
+const { SavingsGoal } = require('../models/SavingsGoal');
 const { Transaction } = require('../models/Transaction');
 const { getExchangeRates } = require('../services/fx.service');
 const { convertMinorUnits, fromMinorUnits } = require('../utils/money');
@@ -41,7 +43,7 @@ router.get('/', requireWorkspace('viewer'), async (req, res) => {
   const { range = 'month', startDate, endDate } = req.query;
   const { start, end } = resolveDateRange(range, startDate, endDate);
 
-  const [accounts, loans, periodTxs, recentTxs, fx] = await Promise.all([
+  const [accounts, loans, periodTxs, recentTxs, fx, savingsGoals, recurringItems] = await Promise.all([
     Account.find({ workspaceId, isArchived: false }).lean(),
     Loan.find({ workspaceId, status: { $ne: 'paid' } }).lean(),
     Transaction.find({
@@ -56,6 +58,14 @@ router.get('/', requireWorkspace('viewer'), async (req, res) => {
       .limit(8)
       .lean(),
     getExchangeRates(baseCurrency),
+    SavingsGoal.find({ workspaceId, status: { $ne: 'paused' } })
+      .sort({ targetDate: 1, createdAt: -1 })
+      .lean(),
+    RecurringTransaction.find({ workspaceId, isActive: true })
+      .populate('accountId', 'name currency')
+      .sort({ nextDueDate: 1 })
+      .limit(6)
+      .lean(),
   ]);
 
   let totalBalanceMinor = 0;
@@ -211,6 +221,30 @@ router.get('/', requireWorkspace('viewer'), async (req, res) => {
       })),
       outstandingReceivables: outstandingReceivables.slice(0, 5),
       upcomingPayments: upcomingPayments.slice(0, 5),
+      savingsGoals: savingsGoals.slice(0, 4).map((g) => ({
+        _id: g._id,
+        name: g.name,
+        category: g.category,
+        currency: g.currency,
+        target: fromMinorUnits(g.targetMinor, g.currency),
+        saved: fromMinorUnits(g.savedMinor, g.currency),
+        remaining: fromMinorUnits(Math.max(0, g.targetMinor - g.savedMinor), g.currency),
+        percentComplete: g.targetMinor > 0 ? Math.min(100, Math.round((g.savedMinor / g.targetMinor) * 100)) : 0,
+        targetDate: g.targetDate,
+        status: g.status,
+      })),
+      upcomingBills: recurringItems.map((r) => ({
+        _id: r._id,
+        title: r.title,
+        type: r.type,
+        categoryName: r.categoryName,
+        currency: r.currency,
+        amount: fromMinorUnits(r.amountMinor, r.currency),
+        frequency: r.frequency,
+        nextDueDate: r.nextDueDate,
+        isBill: r.isBill,
+        accountName: r.accountId?.name || '',
+      })),
     },
   });
 });

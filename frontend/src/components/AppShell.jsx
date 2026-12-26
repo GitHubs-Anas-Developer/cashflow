@@ -16,7 +16,6 @@ import {
   ChevronRight,
   Gem,
   Globe,
-  HandCoins,
   Home,
   Landmark,
   Layers,
@@ -27,8 +26,10 @@ import {
   PiggyBank,
   Plus,
   Receipt,
+  Repeat,
   Settings,
   Sun,
+  Target,
   TrendingUp,
   User,
   UserCheck,
@@ -54,6 +55,8 @@ export const NAV_ITEMS = [
   { label: 'Accounts', href: '/accounts', icon: Landmark },
   { label: 'People', href: '/people', icon: UserCheck },
   { label: 'Budgets', href: '/budgets', icon: PiggyBank },
+  { label: 'Savings Goals', href: '/savings', icon: Target },
+  { label: 'Recurring & Bills', href: '/recurring', icon: Repeat },
   { label: 'Reports', href: '/reports', icon: BarChart3 },
   { label: 'Members', href: '/members', icon: Users },
   { label: 'Notifications', href: '/notifications', icon: Bell },
@@ -67,6 +70,8 @@ const QUICK_ADD_ITEMS = [
   { label: 'Marriage Expense', href: '/marriage-expenses', icon: Gem, color: 'bg-pink-50 text-pink-600 dark:bg-pink-950/60' },
   { label: 'Money Given', href: '/money-given', icon: ArrowUpRight, color: 'bg-amber-50 text-[#F79009] dark:bg-amber-950/60' },
   { label: 'Money Borrowed', href: '/money-borrowed', icon: ArrowDownLeft, color: 'bg-rose-50 text-[#F04438] dark:bg-rose-950/60' },
+  { label: 'Savings Goal', href: '/savings', icon: Target, color: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60' },
+  { label: 'Recurring Bill', href: '/recurring', icon: Repeat, color: 'bg-teal-50 text-teal-600 dark:bg-teal-950/60' },
 ];
 
 export function AppShell({ children }) {
@@ -116,8 +121,13 @@ export function AppShell({ children }) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-[#F7F9FC] dark:bg-[#080E1E]">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#0755E9] border-t-transparent" />
-          <p className="text-sm font-medium text-[#667085]">Loading CashFlow...</p>
+          <img
+            src="/icons/cashflow-icon.svg"
+            alt="CASHFLOW"
+            className="h-12 w-12 rounded-2xl shadow-md"
+          />
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#0755E9] border-t-transparent" />
+          <p className="text-sm font-medium text-[#667085]">Loading CASHFLOW...</p>
         </div>
       </div>
     );
@@ -153,16 +163,18 @@ export function AppShell({ children }) {
       >
         <div className="flex h-16 items-center justify-between border-b border-[#E8EDF5] dark:border-[#1E2B45] px-4">
           <Link href="/" className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0755E9] to-[#082B70] text-white shadow-sm">
-              <HandCoins className="h-5 w-5" />
-            </div>
+            <img
+              src="/icons/cashflow-icon.svg"
+              alt="CASHFLOW"
+              className="h-9 w-9 shrink-0 rounded-xl shadow-sm"
+            />
             {!sidebarCollapsed && (
               <div className="flex flex-col leading-none">
                 <span className="text-base font-bold tracking-tight text-[#082B70] dark:text-white">
-                  CashFlow
+                  CASHFLOW
                 </span>
-                <span className="text-[10px] font-medium text-[#667085] dark:text-slate-400">
-                  Private Finance
+                <span className="text-[9px] font-semibold tracking-wider text-[#667085] dark:text-slate-400">
+                  PERSONAL FINANCE
                 </span>
               </div>
             )}
@@ -223,10 +235,19 @@ export function AppShell({ children }) {
           <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col bg-white dark:bg-[#0F172A] shadow-2xl">
             <div className="flex h-16 items-center justify-between border-b border-[#E8EDF5] dark:border-[#1E2B45] px-4">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0755E9] to-[#082B70] text-white">
-                  <HandCoins className="h-5 w-5" />
+                <img
+                  src="/icons/cashflow-icon.svg"
+                  alt="CASHFLOW"
+                  className="h-9 w-9 shrink-0 rounded-xl shadow-sm"
+                />
+                <div className="flex flex-col leading-none">
+                  <span className="text-base font-bold tracking-tight text-[#082B70] dark:text-white">
+                    CASHFLOW
+                  </span>
+                  <span className="text-[9px] font-semibold tracking-wider text-[#667085] dark:text-slate-400">
+                    PERSONAL FINANCE
+                  </span>
                 </div>
-                <span className="text-lg font-bold text-[#082B70] dark:text-white">CashFlow</span>
               </div>
               <button
                 onClick={() => setMobileMenuOpen(false)}

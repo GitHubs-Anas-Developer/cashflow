@@ -48,14 +48,23 @@ const updateProfileSchema = z.object({
   defaultCountry: z.string().length(2).optional(),
   defaultCurrency: z.string().length(3).optional(),
   locale: z.string().optional(),
+  dateFormat: z.enum(['MM/DD/YYYY', 'DD/MM/YYYY', 'YYYY-MM-DD']).optional(),
+  profileImage: z.string().trim().max(2048).nullable().optional(),
   theme: z.enum(['light', 'dark', 'system']).optional(),
+  notificationPreferences: z
+    .object({
+      budgetAlerts: z.boolean().optional(),
+      billReminders: z.boolean().optional(),
+      loanDueReminders: z.boolean().optional(),
+    })
+    .optional(),
 });
 
 function setRefreshCookie(res, token) {
   res.cookie('refreshToken', token, {
     httpOnly: true,
     secure: env.NODE_ENV === 'production',
-    sameSite: env.NODE_ENV === 'production' ? 'strict' : 'lax',
+    sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
     maxAge: 7 * 24 * 60 * 60 * 1000,
     path: '/api/auth',
   });
@@ -218,7 +227,14 @@ router.post('/login', validateBody(loginSchema), async (req, res) => {
         defaultCountry: user.defaultCountry,
         defaultCurrency: user.defaultCurrency,
         locale: user.locale,
+        dateFormat: user.dateFormat || 'MM/DD/YYYY',
+        profileImage: user.profileImage || '',
         theme: user.theme,
+        notificationPreferences: user.notificationPreferences || {
+          budgetAlerts: true,
+          billReminders: true,
+          loanDueReminders: true,
+        },
         activeWorkspaceId,
       },
       workspaces,
@@ -355,7 +371,14 @@ router.get('/me', requireAuth, async (req, res) => {
         defaultCountry: user.defaultCountry,
         defaultCurrency: user.defaultCurrency,
         locale: user.locale,
+        dateFormat: user.dateFormat || 'MM/DD/YYYY',
+        profileImage: user.profileImage || '',
         theme: user.theme,
+        notificationPreferences: user.notificationPreferences || {
+          budgetAlerts: true,
+          billReminders: true,
+          loanDueReminders: true,
+        },
         activeWorkspaceId,
       },
       workspaces,
@@ -386,7 +409,14 @@ router.patch('/me', requireAuth, validateBody(updateProfileSchema), async (req, 
           defaultCountry: user.defaultCountry,
           defaultCurrency: user.defaultCurrency,
           locale: user.locale,
+          dateFormat: user.dateFormat || 'MM/DD/YYYY',
+          profileImage: user.profileImage || '',
           theme: user.theme,
+          notificationPreferences: user.notificationPreferences || {
+            budgetAlerts: true,
+            billReminders: true,
+            loanDueReminders: true,
+          },
           activeWorkspaceId: user.activeWorkspaceId?.toString(),
         }
       : null,

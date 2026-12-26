@@ -1,0 +1,24 @@
+{
+  "name": "CASHFLOW — Personal Finance Management",
+  "short_name": "CASHFLOW",
+  "description": "Professional personal finance management for accounts, income, expenses, budgets, savings goals, recurring bills, and lending.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0755E9",
+  "background_color": "#082B70",
+  "icons": [
+    {
+      "src": "/icons/cashflow-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/cashflow-icon-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

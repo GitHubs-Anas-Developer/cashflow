@@ -51,11 +51,16 @@ export default function ForgotPasswordPage() {
   return (
     <div className="flex min-h-dvh items-center justify-center bg-[#F7F9FC] dark:bg-[#080E1E] p-4">
       <div className="w-full max-w-md rounded-2xl border border-[#E8EDF5] dark:border-[#1E2B45] bg-white dark:bg-[#0F172A] p-6 sm:p-8 shadow-xl">
-        <div className="flex items-center gap-2.5 mb-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EFF6FF] dark:bg-[#172554] text-[#0755E9]">
-            <KeyRound className="h-4 w-4" />
+        <div className="flex items-center gap-3 mb-4">
+          <img
+            src="/icons/cashflow-icon.svg"
+            alt="CASHFLOW"
+            className="h-10 w-10 shrink-0 rounded-xl shadow-sm"
+          />
+          <div>
+            <h1 className="text-xl font-bold text-[#101828] dark:text-white">Reset Password</h1>
+            <p className="text-[11px] font-semibold tracking-wider text-[#667085]">CASHFLOW</p>
           </div>
-          <h1 className="text-xl font-bold text-[#101828] dark:text-white">Reset Password</h1>
         </div>
         {step === 'request' ? (
           <form onSubmit={handleRequest} className="mt-4 space-y-4">

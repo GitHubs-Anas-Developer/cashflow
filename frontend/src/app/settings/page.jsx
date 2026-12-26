@@ -8,16 +8,22 @@ import { CurrencySelect } from '@/components/CurrencySelect';
 import { api } from '@/lib/api';
 import { useAppDispatch, useAppSelector } from '@/store';
 import { setActiveWorkspace, setWorkspaces, updateUser } from '@/store/authSlice';
-import { addToast } from '@/store/uiSlice';
+import { addToast, setDarkMode } from '@/store/uiSlice';
 
 export default function SettingsPage() {
   const dispatch = useAppDispatch();
   const { user, workspaces, activeWorkspaceId } = useAppSelector((s) => s.auth);
+  const { darkMode } = useAppSelector((s) => s.ui);
   const activeWs = workspaces.find((w) => w.id === activeWorkspaceId);
 
   const [name, setName] = useState(user?.name || '');
   const [country, setCountry] = useState(user?.defaultCountry || 'US');
   const [currency, setCurrency] = useState(user?.defaultCurrency || 'USD');
+  const [dateFormat, setDateFormat] = useState(user?.dateFormat || 'MM/DD/YYYY');
+  const [profileImage, setProfileImage] = useState(user?.profileImage || '');
+  const [budgetAlerts, setBudgetAlerts] = useState(user?.notificationPreferences?.budgetAlerts ?? true);
+  const [billReminders, setBillReminders] = useState(user?.notificationPreferences?.billReminders ?? true);
+  const [loanDueReminders, setLoanDueReminders] = useState(user?.notificationPreferences?.loanDueReminders ?? true);
   const [wsBaseCurrency, setWsBaseCurrency] = useState(activeWs?.baseCurrency || 'USD');
 
   const [newWsName, setNewWsName] = useState('');
@@ -35,6 +41,14 @@ export default function SettingsPage() {
         name,
         defaultCountry: country,
         defaultCurrency: currency,
+        dateFormat,
+        profileImage: profileImage || null,
+        theme: darkMode ? 'dark' : 'light',
+        notificationPreferences: {
+          budgetAlerts,
+          billReminders,
+          loanDueReminders,
+        },
       });
       dispatch(updateUser(res.data.data));
       dispatch(addToast({ type: 'success', title: 'Profile preferences saved' }));
@@ -147,13 +161,75 @@ export default function SettingsPage() {
               />
             </div>
           </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold mb-1">Default Currency</label>
+              <CurrencySelect
+                value={currency}
+                onChange={setCurrency}
+                className="min-h-[44px] text-base sm:text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">Date Format</label>
+              <select
+                value={dateFormat}
+                onChange={(e) => setDateFormat(e.target.value)}
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-base sm:text-sm"
+              >
+                <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+              </select>
+            </div>
+          </div>
           <div>
-            <label className="block text-xs font-semibold mb-1">Default Currency</label>
-            <CurrencySelect
-              value={currency}
-              onChange={setCurrency}
-              className="min-h-[44px] text-base sm:text-sm"
+            <label className="block text-xs font-semibold mb-1">Profile Image URL (Optional)</label>
+            <input
+              type="url"
+              value={profileImage}
+              onChange={(e) => setProfileImage(e.target.value)}
+              placeholder="https://example.com/avatar.png"
+              className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 text-base sm:text-sm"
             />
+          </div>
+          <div className="flex flex-wrap items-center gap-4 pt-1">
+            <label className="flex items-center gap-2 text-xs font-medium">
+              <input
+                type="checkbox"
+                checked={darkMode}
+                onChange={(e) => dispatch(setDarkMode(e.target.checked))}
+                className="rounded border-slate-300"
+              />
+              Dark Mode
+            </label>
+            <label className="flex items-center gap-2 text-xs font-medium">
+              <input
+                type="checkbox"
+                checked={budgetAlerts}
+                onChange={(e) => setBudgetAlerts(e.target.checked)}
+                className="rounded border-slate-300"
+              />
+              Budget Alerts
+            </label>
+            <label className="flex items-center gap-2 text-xs font-medium">
+              <input
+                type="checkbox"
+                checked={billReminders}
+                onChange={(e) => setBillReminders(e.target.checked)}
+                className="rounded border-slate-300"
+              />
+              Bill Reminders
+            </label>
+            <label className="flex items-center gap-2 text-xs font-medium">
+              <input
+                type="checkbox"
+                checked={loanDueReminders}
+                onChange={(e) => setLoanDueReminders(e.target.checked)}
+                className="rounded border-slate-300"
+              />
+              Loan Due Reminders
+            </label>
           </div>
           <button
             type="submit"

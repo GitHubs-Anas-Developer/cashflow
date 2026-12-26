@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Primary app icon background gradient: Dark Navy -> Primary Blue -> Bright Blue -->
+    <linearGradient id="bgGrad" x1="12%" y1="92%" x2="88%" y2="8%">
+      <stop offset="0%" stop-color="#082B70" />
+      <stop offset="52%" stop-color="#0755E9" />
+      <stop offset="100%" stop-color="#1685FF" />
+    </linearGradient>
+
+    <!-- Subtle radial ambient highlight from top-right -->
+    <radialGradient id="topGlow" cx="74%" cy="18%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22" />
+      <stop offset="45%" stop-color="#1685FF" stop-opacity="0.10" />
+      <stop offset="100%" stop-color="#082B70" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Subtle bottom-left depth vignette -->
+    <radialGradient id="bottomDepth" cx="18%" cy="88%" r="60%">
+      <stop offset="0%" stop-color="#041845" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#082B70" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Inner rim highlight for Apple-style glass finish -->
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#EFF6FF" stop-opacity="0.48" />
+      <stop offset="35%" stop-color="#EFF6FF" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#082B70" stop-opacity="0.35" />
+    </linearGradient>
+
+    <!-- Crisp white-to-light-blue gradient for the C & Arrow -->
+    <linearGradient id="symbolGrad" x1="15%" y1="85%" x2="85%" y2="15%">
+      <stop offset="0%" stop-color="#EFF6FF" />
+      <stop offset="45%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#FFFFFF" />
+    </linearGradient>
+
+    <!-- Clean, high-contrast Light Blue to White gradient for the 3 ascending bars -->
+    <linearGradient id="barGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#EFF6FF" stop-opacity="0.62" />
+      <stop offset="55%" stop-color="#EFF6FF" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1" />
+    </linearGradient>
+
+    <!-- Soft drop shadow for the entire foreground symbol -->
+    <filter id="symbolShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#041845" flood-opacity="0.36" />
+    </filter>
+  </defs>
+
+  <!-- Rounded-Square App Icon Container (1:1) -->
+  <rect x="0" y="0" width="1024" height="1024" rx="228" ry="228" fill="url(#bgGrad)" />
+  <rect x="0" y="0" width="1024" height="1024" rx="228" ry="228" fill="url(#topGlow)" />
+  <rect x="0" y="0" width="1024" height="1024" rx="228" ry="228" fill="url(#bottomDepth)" />
+  <rect x="3" y="3" width="1018" height="1018" rx="225" ry="225" fill="none" stroke="url(#rimGrad)" stroke-width="4" />
+
+  <!-- Core Symbol Group (optically centered) -->
+  <g transform="translate(22, 0)" filter="url(#symbolShadow)">
+    <!--
+      Bold Stylized Uppercase "C"
+      Center: (512, 512), Outer Radius: 306, Inner Radius: 210 (Stroke = 96)
+      Lower-right terminal at +46 deg with clean rounded cap.
+      Upper-right arc terminates cleanly behind the arrowhead base at -48 deg.
+    -->
+    <path d="
+      M 724.6 732.1
+      A 306 306 0 1 1 716.8 284.6
+      L 652.5 356.0
+      A 210 210 0 1 0 657.9 663.1
+      A 48 48 0 0 1 724.6 732.1
+      Z"
+      fill="url(#symbolGrad)" />
+
+    <!--
+      Three Ascending Financial Bars integrated inside the C
+      Clean, unobstructed rounded tops stepping up below the growth arrow
+    -->
+    <rect x="380" y="556" width="58" height="108" rx="14" fill="url(#barGrad)" />
+    <rect x="466" y="502" width="58" height="162" rx="14" fill="url(#barGrad)" />
+    <rect x="552" y="452" width="58" height="212" rx="14" fill="url(#barGrad)" />
+
+    <!--
+      Smooth Upward-Trending Arrow
+      Flows naturally above the three ascending bars and seamlessly forms
+      the upper-right upward-pointing terminal of the C symbol.
+    -->
+    <path d="
+      M 374 484
+      C 456 468, 540 412, 650 296
+      L 616 262
+      L 768 232
+      L 744 384
+      L 708 348
+      C 580 472, 480 518, 384 518
+      C 364 518, 358 487, 374 484
+      Z"
+      fill="#FFFFFF" />
+  </g>
+</svg>

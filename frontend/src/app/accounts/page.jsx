@@ -1,6 +1,6 @@
 'use client';
 
-import { Banknote, CreditCard, Globe, Landmark, Plus, RefreshCw, Smartphone, Trash2, Wallet, X } from 'lucide-react';
+import { ArrowLeftRight, Banknote, CreditCard, Globe, Landmark, Plus, RefreshCw, Smartphone, Trash2, Wallet, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -22,7 +22,14 @@ export default function AccountsPage() {
   const [accounts, setAccounts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
+  const [transferOpen, setTransferOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
+
+  const [fromAccountId, setFromAccountId] = useState('');
+  const [toAccountId, setToAccountId] = useState('');
+  const [transferAmount, setTransferAmount] = useState('');
+  const [transferDate, setTransferDate] = useState(new Date().toISOString().slice(0, 10));
+  const [transferNotes, setTransferNotes] = useState('');
 
   const [name, setName] = useState('');
   const [type, setType] = useState('bank');
@@ -38,7 +45,12 @@ export default function AccountsPage() {
     setLoading(true);
     try {
       const res = await api.get('/accounts');
-      setAccounts(res.data.data || []);
+      const accs = res.data.data || [];
+      setAccounts(accs);
+      if (accs.length >= 2) {
+        setFromAccountId((p) => p || accs[0]._id);
+        setToAccountId((p) => p || accs[1]._id);
+      }
     } catch {
       dispatch(addToast({ type: 'error', title: 'Failed to load accounts' }));
     } finally {
@@ -87,6 +99,38 @@ export default function AccountsPage() {
     }
   }
 
+  async function handleTransfer(e) {
+    e.preventDefault();
+    if (fromAccountId === toAccountId) {
+      dispatch(addToast({ type: 'error', title: 'Select two different accounts' }));
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const fromAcc = accounts.find((a) => a._id === fromAccountId);
+      await api.post('/transactions', {
+        accountId: fromAccountId,
+        toAccountId,
+        type: 'transfer',
+        module: 'transfer',
+        categoryName: 'Account Transfer',
+        amount: Number(transferAmount),
+        currency: fromAcc?.currency,
+        date: transferDate,
+        description: transferNotes || `Transfer to ${accounts.find((a) => a._id === toAccountId)?.name || 'Account'}`,
+      });
+      dispatch(addToast({ type: 'success', title: 'Transfer completed' }));
+      setTransferOpen(false);
+      setTransferAmount('');
+      setTransferNotes('');
+      loadAccounts();
+    } catch {
+      dispatch(addToast({ type: 'error', title: 'Transfer failed' }));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   async function handleDelete() {
     if (!deleteTarget) return;
     setSubmitting(true);
@@ -113,12 +157,22 @@ export default function AccountsPage() {
             </p>
           </div>
           {canEdit && (
-            <button
-              onClick={() => setModalOpen(true)}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#0755E9] px-4 py-2.5 min-h-[44px] text-sm font-semibold text-white hover:bg-[#082B70] shrink-0"
-            >
-              <Plus className="h-4 w-4" /> Add Account
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {accounts.length >= 2 && (
+                <button
+                  onClick={() => setTransferOpen(true)}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-[#0755E9] bg-[#EFF6FF] dark:bg-blue-950/40 px-4 py-2.5 min-h-[44px] text-sm font-semibold text-[#0755E9] dark:text-blue-400 hover:bg-[#0755E9] hover:text-white transition-colors shrink-0"
+                >
+                  <ArrowLeftRight className="h-4 w-4" /> Transfer
+                </button>
+              )}
+              <button
+                onClick={() => setModalOpen(true)}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#0755E9] px-4 py-2.5 min-h-[44px] text-sm font-semibold text-white hover:bg-[#082B70] shrink-0"
+              >
+                <Plus className="h-4 w-4" /> Add Account
+              </button>
+            </div>
           )}
         </div>
 
@@ -208,6 +262,94 @@ export default function AccountsPage() {
           </div>
         )}
       </div>
+
+      {transferOpen && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/50 p-0 sm:p-4 backdrop-blur-xs">
+          <div className="max-h-[92dvh] w-full sm:max-w-md overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+              <h2 className="text-lg font-bold">Transfer Between Accounts</h2>
+              <button
+                onClick={() => setTransferOpen(false)}
+                className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <form onSubmit={handleTransfer} className="mt-4 space-y-4">
+              <div>
+                <label className="block text-xs font-semibold mb-1">From Account</label>
+                <select
+                  required
+                  value={fromAccountId}
+                  onChange={(e) => setFromAccountId(e.target.value)}
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm"
+                >
+                  {accounts.map((a) => (
+                    <option key={a._id} value={a._id}>
+                      {a.name} ({formatCurrency(a.balance, a.currency)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">To Account</label>
+                <select
+                  required
+                  value={toAccountId}
+                  onChange={(e) => setToAccountId(e.target.value)}
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm"
+                >
+                  {accounts.map((a) => (
+                    <option key={a._id} value={a._id}>
+                      {a.name} ({formatCurrency(a.balance, a.currency)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Amount</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    required
+                    value={transferAmount}
+                    onChange={(e) => setTransferAmount(e.target.value)}
+                    className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Date</label>
+                  <input
+                    type="date"
+                    required
+                    value={transferDate}
+                    onChange={(e) => setTransferDate(e.target.value)}
+                    className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">Notes (Optional)</label>
+                <input
+                  value={transferNotes}
+                  onChange={(e) => setTransferNotes(e.target.value)}
+                  placeholder="e.g. Monthly savings transfer"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full min-h-[44px] rounded-xl bg-[#0755E9] py-2.5 text-sm font-semibold text-white hover:bg-[#082B70] disabled:opacity-60"
+              >
+                {submitting ? 'Transferring...' : 'Confirm Transfer'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/50 p-0 sm:p-4 backdrop-blur-xs">

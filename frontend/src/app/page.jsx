@@ -568,6 +568,80 @@ export default function DashboardPage() {
             </div>
           </div>
         )}
+
+        {data && (
+          <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2 min-w-0">
+            <div className="rounded-2xl border border-[#E8EDF5] dark:border-[#1E2B45] bg-white dark:bg-[#0F172A] p-4 sm:p-5 shadow-xs min-w-0">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="text-sm sm:text-base font-bold text-[#101828] dark:text-white">
+                  Upcoming Bills & Recurring
+                </h2>
+                <Link href="/recurring" className="text-xs font-semibold text-[#0755E9] hover:underline">
+                  Manage
+                </Link>
+              </div>
+              {!data.upcomingBills?.length ? (
+                <p className="text-sm text-[#667085]">No upcoming recurring bills scheduled.</p>
+              ) : (
+                <div className="space-y-2.5">
+                  {data.upcomingBills.map((bill) => (
+                    <div key={bill._id} className="flex items-center justify-between gap-2 text-sm">
+                      <div className="min-w-0">
+                        <p className="font-medium truncate">{bill.title}</p>
+                        <p className="text-[11px] text-[#667085]">
+                          Due {new Date(bill.nextDueDate).toLocaleDateString()} · {bill.frequency}
+                        </p>
+                      </div>
+                      <span
+                        className={`font-bold shrink-0 tabular-nums ${
+                          bill.type === 'income' ? 'text-[#12B76A]' : 'text-[#101828] dark:text-white'
+                        }`}
+                      >
+                        {bill.type === 'income' ? '+' : '-'}
+                        {displayMoney(bill.amount, bill.currency)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-[#E8EDF5] dark:border-[#1E2B45] bg-white dark:bg-[#0F172A] p-4 sm:p-5 shadow-xs min-w-0">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="text-sm sm:text-base font-bold text-[#101828] dark:text-white">
+                  Savings Progress
+                </h2>
+                <Link href="/savings" className="text-xs font-semibold text-[#0755E9] hover:underline">
+                  View all
+                </Link>
+              </div>
+              {!data.savingsGoals?.length ? (
+                <p className="text-sm text-[#667085]">No active savings goals yet.</p>
+              ) : (
+                <div className="space-y-3">
+                  {data.savingsGoals.map((g) => (
+                    <div key={g._id} className="space-y-1">
+                      <div className="flex justify-between text-xs font-medium">
+                        <span className="truncate">{g.name}</span>
+                        <span className="tabular-nums shrink-0">
+                          {displayMoney(g.saved, g.currency)} / {displayMoney(g.target, g.currency)} ({g.percentComplete}%)
+                        </span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                        <div
+                          className={`h-full rounded-full ${
+                            g.status === 'completed' ? 'bg-[#12B76A]' : 'bg-[#0755E9]'
+                          }`}
+                          style={{ width: `${g.percentComplete}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </AppShell>
   );

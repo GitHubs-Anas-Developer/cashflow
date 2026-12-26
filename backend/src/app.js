@@ -15,16 +15,27 @@ const fxRoutes = require('./routes/fx.routes');
 const loanRoutes = require('./routes/loan.routes');
 const notificationRoutes = require('./routes/notification.routes');
 const personRoutes = require('./routes/person.routes');
+const recurringRoutes = require('./routes/recurring.routes');
 const reportRoutes = require('./routes/report.routes');
+const savingsRoutes = require('./routes/savings.routes');
 const transactionRoutes = require('./routes/transaction.routes');
 const workspaceRoutes = require('./routes/workspace.routes');
 
 const app = express();
+app.set('trust proxy', 1);
+
+const allowedOrigins = env.FRONTEND_URL.split(',').map((u) => u.trim()).filter(Boolean);
 
 app.use(helmet());
 app.use(
   cors({
-    origin: env.FRONTEND_URL,
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+        callback(null, true);
+      } else {
+        callback(new Error('Not allowed by CORS'));
+      }
+    },
     credentials: true,
   })
 );
@@ -59,6 +70,8 @@ app.use('/api/budgets', budgetRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/savings-goals', savingsRoutes);
+app.use('/api/recurring', recurringRoutes);
 
 app.get('/api/health', (_req, res) => {
   res.json({ success: true, status: 'ok', timestamp: new Date().toISOString() });

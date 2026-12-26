@@ -1,6 +1,6 @@
 'use client';
 
-import { PiggyBank, Plus, Trash2, X } from 'lucide-react';
+import { Edit3, PiggyBank, Plus, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { EmptyState } from '@/components/EmptyState';
@@ -19,6 +19,7 @@ export default function BudgetsPage() {
   const [budgets, setBudgets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingBudget, setEditingBudget] = useState(null);
 
   const [name, setName] = useState('');
   const [module, setModule] = useState('expense');
@@ -46,20 +47,32 @@ export default function BudgetsPage() {
   async function handleCreate(e) {
     e.preventDefault();
     try {
-      await api.post('/budgets', {
-        name,
-        module,
-        limit: Number(limit),
-        period,
-        startDate,
-      });
-      dispatch(addToast({ type: 'success', title: 'Budget created' }));
+      if (editingBudget) {
+        await api.patch(`/budgets/${editingBudget._id}`, {
+          name,
+          module,
+          limit: Number(limit),
+          period,
+          startDate,
+        });
+        dispatch(addToast({ type: 'success', title: 'Budget updated' }));
+      } else {
+        await api.post('/budgets', {
+          name,
+          module,
+          limit: Number(limit),
+          period,
+          startDate,
+        });
+        dispatch(addToast({ type: 'success', title: 'Budget created' }));
+      }
       setModalOpen(false);
+      setEditingBudget(null);
       setName('');
       setLimit('');
       loadBudgets();
     } catch {
-      dispatch(addToast({ type: 'error', title: 'Could not create budget' }));
+      dispatch(addToast({ type: 'error', title: 'Could not save budget' }));
     }
   }
 
@@ -74,9 +87,24 @@ export default function BudgetsPage() {
   }
 
   function openCreateModal() {
+    setEditingBudget(null);
+    setName('');
+    setModule('expense');
+    setLimit('');
+    setPeriod('monthly');
     setStartDate(
       new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10)
     );
+    setModalOpen(true);
+  }
+
+  function openEditModal(b) {
+    setEditingBudget(b);
+    setName(b.name);
+    setModule(b.module);
+    setLimit(String(b.limit));
+    setPeriod(b.period);
+    setStartDate(b.startDate ? new Date(b.startDate).toISOString().slice(0, 10) : '');
     setModalOpen(true);
   }
 
@@ -128,12 +156,22 @@ export default function BudgetsPage() {
                     <h3 className="mt-2 text-base font-bold truncate">{b.name}</h3>
                   </div>
                   {canEdit && (
-                    <button
-                      onClick={() => handleDelete(b._id)}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:text-rose-600"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        onClick={() => openEditModal(b)}
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:text-[#0755E9]"
+                        aria-label="Edit budget"
+                      >
+                        <Edit3 className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(b._id)}
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:text-rose-600"
+                        aria-label="Delete budget"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   )}
                 </div>
                 <div className="flex flex-wrap justify-between gap-2 text-sm">
@@ -165,7 +203,7 @@ export default function BudgetsPage() {
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/50 p-0 sm:p-4 backdrop-blur-xs">
           <div className="max-h-[92dvh] w-full sm:max-w-md overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-              <h2 className="text-lg font-bold">New Budget</h2>
+              <h2 className="text-lg font-bold">{editingBudget ? 'Edit Budget' : 'New Budget'}</h2>
               <button onClick={() => setModalOpen(false)} className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400">
                 <X className="h-5 w-5" />
               </button>

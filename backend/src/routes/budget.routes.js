@@ -5,7 +5,8 @@ const { validateBody } = require('../middleware/validate');
 const { requireWorkspace } = require('../middleware/workspace');
 const { Budget } = require('../models/Budget');
 const { Transaction } = require('../models/Transaction');
-const { fromMinorUnits, toMinorUnits } = require('../utils/money');
+const { getExchangeRates } = require('../services/fx.service');
+const { convertMinorUnits, fromMinorUnits, toMinorUnits } = require('../utils/money');
 
 const router = Router();
 
@@ -21,19 +22,36 @@ const budgetSchema = z.object({
   alertThresholdPercent: z.coerce.number().min(1).max(100).default(80),
 });
 
+const updateBudgetSchema = budgetSchema.partial();
+
 router.use(requireAuth);
 
 router.get('/', requireWorkspace('viewer'), async (req, res) => {
-  const budgets = await Budget.find({ workspaceId: req.workspace.id }).sort({ createdAt: -1 }).lean();
+  const [budgets, fx] = await Promise.all([
+    Budget.find({ workspaceId: req.workspace.id }).sort({ createdAt: -1 }).lean(),
+    getExchangeRates(req.workspace.baseCurrency),
+  ]);
+
+  const baseCurrency = req.workspace.baseCurrency;
+  const now = new Date();
+  const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const currentMonthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
 
   const enriched = await Promise.all(
     budgets.map(async (b) => {
+      let rangeStart = b.startDate;
+      let rangeEnd = b.endDate || new Date('2099-12-31');
+      if (b.period === 'monthly' && !b.endDate) {
+        rangeStart = b.startDate > currentMonthStart ? b.startDate : currentMonthStart;
+        rangeEnd = currentMonthEnd;
+      }
+
       const match = {
         workspaceId: b.workspaceId,
         type: 'expense',
         date: {
-          $gte: b.startDate,
-          $lte: b.endDate || new Date('2099-12-31'),
+          $gte: rangeStart,
+          $lte: rangeEnd,
         },
       };
       if (b.module !== 'overall') match.module = b.module;
@@ -44,9 +62,13 @@ router.get('/', requireWorkspace('viewer'), async (req, res) => {
         { $group: { _id: null, totalBaseMinor: { $sum: '$baseAmountMinor' } } },
       ]);
 
-      const spentMinor = agg[0]?.totalBaseMinor ?? 0;
-      const limit = fromMinorUnits(b.limitMinor, b.currency);
-      const spent = fromMinorUnits(spentMinor, b.currency);
+      const spentBaseMinor = agg[0]?.totalBaseMinor ?? 0;
+      const bCurrency = b.currency.toUpperCase();
+      const rate = bCurrency === baseCurrency ? 1 : fx.rates[bCurrency] || 1;
+      const spentMinor = convertMinorUnits(spentBaseMinor, baseCurrency, bCurrency, rate);
+
+      const limit = fromMinorUnits(b.limitMinor, bCurrency);
+      const spent = fromMinorUnits(spentMinor, bCurrency);
       const remainingMinor = Math.max(0, b.limitMinor - spentMinor);
 
       return {
@@ -55,7 +77,8 @@ router.get('/', requireWorkspace('viewer'), async (req, res) => {
         spentMinor,
         spent,
         remainingMinor,
-        remaining: fromMinorUnits(remainingMinor, b.currency),
+        remaining: fromMinorUnits(remainingMinor, bCurrency),
+        isOverspent: spentMinor > b.limitMinor,
         percentUsed: Math.min(100, Math.round((spentMinor / b.limitMinor) * 100)),
       };
     })
@@ -87,6 +110,35 @@ router.post('/', requireWorkspace('member'), validateBody(budgetSchema), async (
     data: {
       ...budget.toObject(),
       limit: fromMinorUnits(budget.limitMinor, budget.currency),
+    },
+  });
+});
+
+router.patch('/:id', requireWorkspace('member'), validateBody(updateBudgetSchema), async (req, res) => {
+  const existing = await Budget.findOne({
+    _id: req.params.id,
+    workspaceId: req.workspace.id,
+  });
+  if (!existing) {
+    res.status(404).json({ success: false, message: 'Budget not found' });
+    return;
+  }
+
+  const nextCurrency = (req.body.currency || existing.currency).toUpperCase();
+  const updates = { ...req.body, currency: nextCurrency, updatedBy: req.user.id };
+  if (req.body.limit !== undefined) {
+    updates.limitMinor = toMinorUnits(req.body.limit, nextCurrency);
+    delete updates.limit;
+  }
+
+  Object.assign(existing, updates);
+  await existing.save();
+
+  res.json({
+    success: true,
+    data: {
+      ...existing.toObject(),
+      limit: fromMinorUnits(existing.limitMinor, existing.currency),
     },
   });
 });

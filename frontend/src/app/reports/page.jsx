@@ -84,9 +84,50 @@ export default function ReportsPage() {
 
   const base = report?.baseCurrency || 'USD';
 
+  function applyPreset(preset) {
+    const now = new Date();
+    const fmt = (d) => d.toISOString().slice(0, 10);
+    if (preset === 'daily') {
+      const today = fmt(now);
+      setStartDate(today);
+      setEndDate(today);
+    } else if (preset === 'weekly') {
+      const start = new Date(now);
+      start.setDate(now.getDate() - now.getDay());
+      setStartDate(fmt(start));
+      setEndDate(fmt(now));
+    } else if (preset === 'monthly') {
+      setStartDate(fmt(new Date(now.getFullYear(), now.getMonth(), 1)));
+      setEndDate(fmt(new Date(now.getFullYear(), now.getMonth() + 1, 0)));
+    } else if (preset === 'yearly') {
+      setStartDate(fmt(new Date(now.getFullYear(), 0, 1)));
+      setEndDate(fmt(new Date(now.getFullYear(), 11, 31)));
+    } else {
+      setStartDate('');
+      setEndDate('');
+    }
+  }
+
   return (
     <AppShell>
       <div className="space-y-4 sm:space-y-6 min-w-0">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {[
+            { id: 'daily', label: 'Daily' },
+            { id: 'weekly', label: 'Weekly' },
+            { id: 'monthly', label: 'Monthly' },
+            { id: 'yearly', label: 'Yearly' },
+            { id: 'all', label: 'All Time' },
+          ].map((p) => (
+            <button
+              key={p.id}
+              onClick={() => applyPreset(p.id)}
+              className="rounded-xl border border-[#E8EDF5] dark:border-[#1E2B45] bg-white dark:bg-[#0F172A] px-3 py-1.5 text-xs font-semibold text-[#667085] dark:text-slate-300 hover:border-[#0755E9] hover:text-[#0755E9] transition-colors"
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#101828] dark:text-white">

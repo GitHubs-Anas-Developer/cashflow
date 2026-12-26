@@ -9,6 +9,7 @@ const { Notification } = require('../models/Notification');
 const { Transaction } = require('../models/Transaction');
 const { getRateBetween } = require('../services/fx.service');
 const { recordAudit } = require('../utils/audit');
+const { runInTransaction } = require('../utils/dbTransaction');
 const { convertMinorUnits, fromMinorUnits, toMinorUnits } = require('../utils/money');
 
 const router = Router();
@@ -69,6 +70,8 @@ router.get('/', requireWorkspace('viewer'), async (req, res) => {
     startDate,
     endDate,
     search,
+    sortBy = 'date',
+    sortOrder = 'desc',
     page = '1',
     limit = '50',
   } = req.query;
@@ -98,6 +101,10 @@ router.get('/', requireWorkspace('viewer'), async (req, res) => {
   const pageNum = Math.max(1, Number(page) || 1);
   const limitNum = Math.min(200, Math.max(1, Number(limit) || 50));
 
+  const dir = sortOrder === 'asc' ? 1 : -1;
+  const sortFieldMap = { date: 'date', amount: 'baseAmountMinor', category: 'categoryName' };
+  const primarySort = sortFieldMap[sortBy] || 'date';
+
   const [items, total] = await Promise.all([
     Transaction.find(filter)
       .populate('accountId', 'name type currency country')
@@ -105,7 +112,7 @@ router.get('/', requireWorkspace('viewer'), async (req, res) => {
       .populate('personId', 'name phone')
       .populate('createdBy', 'name email')
       .populate('updatedBy', 'name email')
-      .sort({ date: -1, createdAt: -1 })
+      .sort({ [primarySort]: dir, createdAt: -1 })
       .skip((pageNum - 1) * limitNum)
       .limit(limitNum)
       .lean(),
@@ -188,18 +195,18 @@ router.post('/', requireWorkspace('member'), validateBody(createTxSchema), async
     accountDeltaMinor = convertMinorUnits(amountMinor, txCurrency, account.currency, accRate);
   }
 
-  if (body.type === 'income') {
-    account.balanceMinor += accountDeltaMinor;
-    await account.save();
-  } else if (body.type === 'expense') {
-    account.balanceMinor -= accountDeltaMinor;
-    await account.save();
-  } else if (body.type === 'transfer') {
+  let toAccount = null;
+  let toDeltaMinor = amountMinor;
+  if (body.type === 'transfer') {
     if (!body.toAccountId) {
       res.status(400).json({ success: false, message: 'Destination account is required for transfers' });
       return;
     }
-    const toAccount = await Account.findOne({
+    if (body.toAccountId === body.accountId) {
+      res.status(400).json({ success: false, message: 'Source and destination accounts must differ' });
+      return;
+    }
+    toAccount = await Account.findOne({
       _id: body.toAccountId,
       workspaceId: req.workspace.id,
     });
@@ -207,41 +214,57 @@ router.post('/', requireWorkspace('member'), validateBody(createTxSchema), async
       res.status(404).json({ success: false, message: 'Destination account not found' });
       return;
     }
-    account.balanceMinor -= accountDeltaMinor;
-    let toDeltaMinor = amountMinor;
     if (txCurrency !== toAccount.currency) {
       const toRate = (await getRateBetween(txCurrency, toAccount.currency)).rate;
       toDeltaMinor = convertMinorUnits(amountMinor, txCurrency, toAccount.currency, toRate);
     }
-    toAccount.balanceMinor += toDeltaMinor;
-    await account.save();
-    await toAccount.save();
   }
 
-  const tx = await Transaction.create({
-    workspaceId: req.workspace.id,
-    accountId: account._id,
-    toAccountId: body.toAccountId,
-    type: body.type,
-    module: body.module,
-    categoryId: body.categoryId,
-    categoryName: body.categoryName,
-    subcategory: body.subcategory,
-    amountMinor,
-    currency: txCurrency,
-    exchangeRateToBase: rate,
-    baseCurrency,
-    baseAmountMinor,
-    paymentMethod: body.paymentMethod,
-    date: body.date,
-    description: body.description,
-    notes: body.notes,
-    attachments: body.attachments,
-    isRecurring: body.isRecurring,
-    recurringFrequency: body.recurringFrequency,
-    personId: body.personId,
-    country: (body.country || account.country).toUpperCase(),
-    createdBy: req.user.id,
+  const tx = await runInTransaction(async (session) => {
+    if (body.type === 'income') {
+      account.balanceMinor += accountDeltaMinor;
+      await account.save({ session });
+    } else if (body.type === 'expense') {
+      account.balanceMinor -= accountDeltaMinor;
+      await account.save({ session });
+    } else if (body.type === 'transfer' && toAccount) {
+      account.balanceMinor -= accountDeltaMinor;
+      toAccount.balanceMinor += toDeltaMinor;
+      await account.save({ session });
+      await toAccount.save({ session });
+    }
+
+    const [created] = await Transaction.create(
+      [
+        {
+          workspaceId: req.workspace.id,
+          accountId: account._id,
+          toAccountId: body.toAccountId,
+          type: body.type,
+          module: body.module,
+          categoryId: body.categoryId,
+          categoryName: body.categoryName,
+          subcategory: body.subcategory,
+          amountMinor,
+          currency: txCurrency,
+          exchangeRateToBase: rate,
+          baseCurrency,
+          baseAmountMinor,
+          paymentMethod: body.paymentMethod,
+          date: body.date,
+          description: body.description,
+          notes: body.notes,
+          attachments: body.attachments,
+          isRecurring: body.isRecurring,
+          recurringFrequency: body.recurringFrequency,
+          personId: body.personId,
+          country: (body.country || account.country).toUpperCase(),
+          createdBy: req.user.id,
+        },
+      ],
+      { session }
+    );
+    return created;
   });
 
   await checkBudgetAlerts(req.workspace.id, body.module, body.categoryName, baseCurrency);
@@ -284,18 +307,6 @@ router.patch('/:id', requireWorkspace('member'), validateBody(updateTxSchema), a
     return;
   }
 
-  const oldAccount = await Account.findById(existing.accountId);
-  if (oldAccount) {
-    let oldDelta = existing.amountMinor;
-    if (existing.currency !== oldAccount.currency) {
-      const r = (await getRateBetween(existing.currency, oldAccount.currency)).rate;
-      oldDelta = convertMinorUnits(existing.amountMinor, existing.currency, oldAccount.currency, r);
-    }
-    if (existing.type === 'income') oldAccount.balanceMinor -= oldDelta;
-    else if (existing.type === 'expense') oldAccount.balanceMinor += oldDelta;
-    await oldAccount.save();
-  }
-
   const nextAccountId = req.body.accountId || existing.accountId.toString();
   const newAccount = await Account.findOne({
     _id: nextAccountId,
@@ -307,6 +318,23 @@ router.patch('/:id', requireWorkspace('member'), validateBody(updateTxSchema), a
   }
 
   const nextType = req.body.type || existing.type;
+  const nextToAccountId = req.body.toAccountId ?? existing.toAccountId?.toString();
+  let newToAccount = null;
+  if (nextType === 'transfer') {
+    if (!nextToAccountId) {
+      res.status(400).json({ success: false, message: 'Destination account is required for transfers' });
+      return;
+    }
+    newToAccount = await Account.findOne({
+      _id: nextToAccountId,
+      workspaceId: req.workspace.id,
+    });
+    if (!newToAccount) {
+      res.status(404).json({ success: false, message: 'Destination account not found' });
+      return;
+    }
+  }
+
   const nextCurrency = (req.body.currency || existing.currency).toUpperCase();
   const nextAmountMinor =
     req.body.amount !== undefined
@@ -319,27 +347,79 @@ router.patch('/:id', requireWorkspace('member'), validateBody(updateTxSchema), a
     (await getRateBetween(nextCurrency, baseCurrency)).rate;
   const baseAmountMinor = convertMinorUnits(nextAmountMinor, nextCurrency, baseCurrency, rate);
 
+  let oldDelta = existing.amountMinor;
+  const oldAccount = await Account.findById(existing.accountId);
+  if (oldAccount && existing.currency !== oldAccount.currency) {
+    const r = (await getRateBetween(existing.currency, oldAccount.currency)).rate;
+    oldDelta = convertMinorUnits(existing.amountMinor, existing.currency, oldAccount.currency, r);
+  }
+
+  let oldToAccount = null;
+  let oldToDelta = existing.amountMinor;
+  if (existing.type === 'transfer' && existing.toAccountId) {
+    oldToAccount = await Account.findById(existing.toAccountId);
+    if (oldToAccount && existing.currency !== oldToAccount.currency) {
+      const r = (await getRateBetween(existing.currency, oldToAccount.currency)).rate;
+      oldToDelta = convertMinorUnits(existing.amountMinor, existing.currency, oldToAccount.currency, r);
+    }
+  }
+
   let newDelta = nextAmountMinor;
   if (nextCurrency !== newAccount.currency) {
     const r = (await getRateBetween(nextCurrency, newAccount.currency)).rate;
     newDelta = convertMinorUnits(nextAmountMinor, nextCurrency, newAccount.currency, r);
   }
-  if (nextType === 'income') newAccount.balanceMinor += newDelta;
-  else if (nextType === 'expense') newAccount.balanceMinor -= newDelta;
-  await newAccount.save();
 
-  Object.assign(existing, {
-    ...req.body,
-    accountId: newAccount._id,
-    type: nextType,
-    currency: nextCurrency,
-    amountMinor: nextAmountMinor,
-    exchangeRateToBase: rate,
-    baseCurrency,
-    baseAmountMinor,
-    updatedBy: req.user.id,
+  let newToDelta = nextAmountMinor;
+  if (newToAccount && nextCurrency !== newToAccount.currency) {
+    const r = (await getRateBetween(nextCurrency, newToAccount.currency)).rate;
+    newToDelta = convertMinorUnits(nextAmountMinor, nextCurrency, newToAccount.currency, r);
+  }
+
+  await runInTransaction(async (session) => {
+    if (oldAccount) {
+      if (existing.type === 'income') oldAccount.balanceMinor -= oldDelta;
+      else if (existing.type === 'expense') oldAccount.balanceMinor += oldDelta;
+      else if (existing.type === 'transfer') oldAccount.balanceMinor += oldDelta;
+      await oldAccount.save({ session });
+    }
+    if (oldToAccount && existing.type === 'transfer') {
+      oldToAccount.balanceMinor -= oldToDelta;
+      await oldToAccount.save({ session });
+    }
+
+    const freshNewAcc =
+      oldAccount && oldAccount._id.equals(newAccount._id) ? oldAccount : newAccount;
+    if (nextType === 'income') freshNewAcc.balanceMinor += newDelta;
+    else if (nextType === 'expense') freshNewAcc.balanceMinor -= newDelta;
+    else if (nextType === 'transfer') freshNewAcc.balanceMinor -= newDelta;
+    await freshNewAcc.save({ session });
+
+    if (newToAccount && nextType === 'transfer') {
+      const freshToAcc =
+        oldToAccount && oldToAccount._id.equals(newToAccount._id)
+          ? oldToAccount
+          : oldAccount && oldAccount._id.equals(newToAccount._id)
+          ? oldAccount
+          : newToAccount;
+      freshToAcc.balanceMinor += newToDelta;
+      await freshToAcc.save({ session });
+    }
+
+    Object.assign(existing, {
+      ...req.body,
+      accountId: newAccount._id,
+      toAccountId: nextType === 'transfer' ? newToAccount?._id : undefined,
+      type: nextType,
+      currency: nextCurrency,
+      amountMinor: nextAmountMinor,
+      exchangeRateToBase: rate,
+      baseCurrency,
+      baseAmountMinor,
+      updatedBy: req.user.id,
+    });
+    await existing.save({ session });
   });
-  await existing.save();
 
   await recordAudit({
     req,
